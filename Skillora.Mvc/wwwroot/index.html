@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skillora — تبادل المهارات بين طلاب الجامعات</title>
+  <meta name="description" content="Skillora منصّة تبادل المهارات بين الطلاب. شارك مهارة تتقنها وتعلّم من زميلك مهارة جديدة.">
+  <meta name="theme-color" content="#0D0E1A">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%23D4FF3A'/%3E%3Cpath d='M19 23h24l-7-7M45 41H21l7 7' fill='none' stroke='%230D0E1A' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="app.css?v=7">
+</head>
+<body>
+
+<svg class="icon-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-swap" viewBox="0 0 24 24">
+    <path d="M7 7h10l-3-3"></path><path d="M17 17H7l3 3"></path>
+  </symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24">
+    <path d="M19 12H5"></path><path d="M11 6l-6 6 6 6"></path>
+  </symbol>
+  <symbol id="i-x" viewBox="0 0 24 24">
+    <path d="M18 6 6 18"></path><path d="M6 6l12 12"></path>
+  </symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24">
+    <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+    <path d="M13.7 21a2 2 0 0 1-3.4 0"></path>
+  </symbol>
+  <symbol id="i-home" viewBox="0 0 24 24">
+    <path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path>
+  </symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24">
+    <path d="M22 12h-6l-2 3h-4l-2-3H2"></path>
+    <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path>
+  </symbol>
+  <symbol id="i-user" viewBox="0 0 24 24">
+    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+    <circle cx="12" cy="7" r="4"></circle>
+  </symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24">
+    <path d="M4 7h16"></path><path d="M4 12h16"></path><path d="M4 17h16"></path>
+  </symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24">
+    <path d="M4 6h16"></path><path d="M7 12h10"></path><path d="M10 18h4"></path>
+  </symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24">
+    <path d="M12 5v14"></path><path d="M5 12h14"></path>
+  </symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24">
+    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+    <path d="M16 17l5-5-5-5"></path><path d="M21 12H9"></path>
+  </symbol>
+  <symbol id="i-check" viewBox="0 0 24 24">
+    <path d="M20 6 9 17l-5-5"></path>
+  </symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24">
+    <path d="M21 12a9 9 0 1 1-2.64-6.36"></path><path d="M21 3v6h-6"></path>
+  </symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path>
+  </symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24">
+    <path d="M12 20h9"></path>
+    <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+  </symbol>
+</svg>
+
+<div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="false"></div>
+
+<!-- ============================================================
+     LANDING
+============================================================ -->
+<div id="homePage">
+  <section class="hero-wrap" id="top">
+    <header class="site-header">
+      <div class="site-header-inner">
+        <a class="brand" href="#top" aria-label="Skillora">
+          <span class="brand-mark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-swap"></use></svg></span>
+          <span class="brand-name" dir="ltr">skillora</span>
+        </a>
+
+        <nav class="nav-pill sk-navlinks" aria-label="القائمة الرئيسية">
+          <a href="#how">كيف تعمل</a>
+          <a href="#skills">المهارات</a>
+          <a href="#sessions">الجلسات</a>
+          <a href="#faq">الأسئلة</a>
+        </nav>
+
+        <div class="header-actions" data-guest-actions>
+          <button type="button" class="btn btn-ghost-dark" data-open-auth="login">دخول</button>
+          <button type="button" class="btn btn-lime" data-open-auth="signup">ابدأ مجاناً</button>
+        </div>
+        <div class="header-actions" data-user-actions hidden>
+          <a class="avatar avatar-coral avatar-sm" href="#/profile" aria-label="ملفي"><span data-user-initial>ط</span></a>
+          <a class="btn btn-lime" href="#/dashboard">لوحتي</a>
+        </div>
+
+        <button type="button" class="icon-btn menu-btn" id="menuBtn" aria-label="فتح القائمة" aria-expanded="false" aria-controls="mobileNav">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"></use></svg>
+        </button>
+      </div>
+
+      <div class="mobile-nav" id="mobileNav" hidden>
+        <a href="#how">كيف تعمل</a>
+        <a href="#skills">المهارات</a>
+        <a href="#sessions">الجلسات</a>
+        <a href="#faq">الأسئلة</a>
+        <div class="mobile-nav-actions" data-guest-actions>
+          <button type="button" class="btn btn-ghost-dark" data-open-auth="login">دخول</button>
+          <button type="button" class="btn btn-lime" data-open-auth="signup">ابدأ مجاناً</button>
+        </div>
+        <div class="mobile-nav-actions" data-user-actions hidden>
+          <a class="btn btn-lime" href="#/dashboard">لوحتي</a>
+        </div>
+      </div>
+    </header>
+
+    <div class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-dot"></span>تبادل مهارات مجاني بين طلاب الجامعات</p>
+        <h1 class="hero-title">تعلّم من زملائك<br><span class="hero-highlight">وشاركهم مهاراتك</span></h1>
+        <p class="hero-lead">بتعرف تصمّم وبدك تتعلّم البرمجة؟ على Skillora بتلاقي زميل يشرح لك أساسيات البرمجة وبتساعده بالتصميم.</p>
+        <div class="hero-actions">
+          <a class="btn btn-violet btn-xl" href="#skills">
+            استكشف المهارات
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg>
+          </a>
+          <a class="hero-link" href="#how">كيف بتشتغل المنصة؟ ←</a>
+        </div>
+      </div>
+
+      <aside class="match-card" aria-label="مثال على التطابق">
+      </aside>
+    </div>
+
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track" id="marqueeTrack"></div>
+    </div>
+  </section>
+
+  <section class="section manifesto-section">
+    <div class="manifesto-inner">
+      <p class="manifesto-text">في مهارة بتقدر <span class="ink-violet">تعلّمها</span>، ومهارة حاب <span class="ink-underline">تتعلّمها</span>. مين بتناسبه مهاراتك؟</p>
+    </div>
+  </section>
+
+  <section class="section how-section" id="how">
+    <div class="bento">
+      <article class="bento-match">
+        <p class="bento-kicker">التطابق</p>
+        <div class="bento-swaps">
+          <div class="swap-row">
+            <span class="swap-pill swap-white" dir="ltr">Python</span>
+            <span class="swap-pill swap-violet">⇄</span>
+            <span class="swap-pill swap-lime">تصميم الواجهات</span>
+          </div>
+          <div class="swap-row">
+            <span class="swap-pill swap-white">الإنجليزي</span>
+            <span class="swap-pill swap-violet">⇄</span>
+            <span class="swap-pill swap-coral">الجيتار</span>
+          </div>
+        </div>
+        <div class="bento-match-copy">
+          <h3>مين بتقدر تتعلّم معه؟</h3>
+          <p>نقترح طلابًا يبحثون عن مهارتك ويعرفون المهارة التي تريد تعلّمها.</p>
+        </div>
+      </article>
+
+      <article class="bento-sessions">
+        <div>
+          <p class="bento-kicker bento-kicker-muted">الجلسات</p>
+          <h3>اتفقوا على الوقت والمكان</h3>
+        </div>
+        <div class="schedule-chips">
+          <span class="schedule-chip">الأحد ٧:٠٠ م</span>
+          <span class="schedule-chip schedule-chip-lime">الثلاثاء ٦:٣٠ م</span>
+          <span class="schedule-chip">الخميس ٩:٠٠ م</span>
+        </div>
+      </article>
+
+      <article class="bento-rating">
+        <p class="bento-kicker">التقييمات</p>
+        <div>
+          <p class="big-stars" aria-label="خمس نجوم">★★★★★</p>
+          <p class="bento-note">كل تبادل يبني سمعتك</p>
+        </div>
+      </article>
+
+      <article class="bento-cost">
+        <p class="bento-kicker">التكلفة</p>
+        <div>
+          <p class="big-cost">0</p>
+          <p class="bento-note">دينار. التبادل مجاني.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section steps-section">
+    <div class="steps-inner">
+      <h2 class="steps-title">من التسجيل لأول جلسة،<br>ثلاث خطوات.</h2>
+      <div class="steps-grid">
+        <div class="step">
+          <p class="step-num">١</p>
+          <h3>حدّد مهاراتك</h3>
+          <p>أضف مهارة بتتقنها ومهارة حاب تتعلّمها.</p>
+        </div>
+        <div class="step">
+          <p class="step-num">٢</p>
+          <h3>اختر شريكك</h3>
+          <p>اطّلع على مهارات زملائك وتقييماتهم، وأرسل طلب تبادل لمن يناسبك.</p>
+        </div>
+        <div class="step">
+          <p class="step-num">٣</p>
+          <h3>رتّبوا أول جلسة</h3>
+          <p>اتفقوا على الوقت، تعلّموا، وبعدها كل واحد يقيّم الثاني.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section skills-section" id="skills">
+    <div class="skills-grid">
+      <div class="skills-intro">
+        <p class="section-kicker">فهرس المهارات</p>
+        <h2 class="section-title">شو حاب تتعلّم هالفصل؟</h2>
+        <p class="section-lead">من البرمجة للعزف على العود. إذا ما لقيت مهارتك هون، أضفها لملفك.</p>
+      </div>
+      <div class="index-list">
+        <a class="index-row" href="#/explore?category=البرمجة">
+          <span class="index-num">٠١</span>
+          <span class="index-name">البرمجة</span>
+          <span class="index-ex">Python · React · SQL</span>
+          <span class="index-dot dot-lime"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg></span>
+        </a>
+        <a class="index-row" href="#/explore?category=التصميم">
+          <span class="index-num">٠٢</span>
+          <span class="index-name">التصميم</span>
+          <span class="index-ex">واجهات · هوية · Figma</span>
+          <span class="index-dot dot-coral"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg></span>
+        </a>
+        <a class="index-row" href="#/explore?category=اللغات">
+          <span class="index-num">٠٣</span>
+          <span class="index-name">اللغات</span>
+          <span class="index-ex">إنجليزي · فرنسي · ألماني</span>
+          <span class="index-dot dot-pale"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg></span>
+        </a>
+        <a class="index-row" href="#/explore?category=الموسيقى">
+          <span class="index-num">٠٤</span>
+          <span class="index-name">الموسيقى</span>
+          <span class="index-ex">عود · جيتار · بيانو</span>
+          <span class="index-dot dot-lime"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg></span>
+        </a>
+        <a class="index-row" href="#/explore?category=الذكاء الاصطناعي">
+          <span class="index-num">٠٥</span>
+          <span class="index-name">الذكاء الاصطناعي</span>
+          <span class="index-ex">تعلّم آلة · أوامر</span>
+          <span class="index-dot dot-coral"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg></span>
+        </a>
+        <a class="index-row" href="#/explore?category=البيانات">
+          <span class="index-num">٠٦</span>
+          <span class="index-name">البيانات</span>
+          <span class="index-ex">Excel · Power BI</span>
+          <span class="index-dot dot-pale"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg></span>
+        </a>
+        <a class="index-row" href="#/explore?category=التصوير">
+          <span class="index-num">٠٧</span>
+          <span class="index-name">التصوير</span>
+          <span class="index-ex">هاتف · تعديل · إضاءة</span>
+          <span class="index-dot dot-lime"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg></span>
+        </a>
+        <a class="index-row" href="#/explore?category=الأمن السيبراني">
+          <span class="index-num">٠٨</span>
+          <span class="index-name">الأمن السيبراني</span>
+          <span class="index-ex">شبكات · CTF</span>
+          <span class="index-dot dot-coral"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section sessions-section" id="sessions">
+    <div class="sessions-inner">
+      <div class="sessions-head">
+        <h2 class="sessions-title">أمثلة على<br><span>جلسات التبادل</span></h2>
+        <button type="button" class="sessions-all" data-start-exchange>استكشف التطابقات ←</button>
+      </div>
+      <div class="tickets">
+        <article class="ticket ticket-lime">
+          <div class="ticket-top">
+            <div class="ticket-date"><p class="ticket-day">٠١</p><p class="ticket-time">٧:٠٠ م</p></div>
+            <p class="ticket-month">كانون الأول · الأحد</p>
+          </div>
+          <div class="ticket-divider"></div>
+          <div class="ticket-bottom">
+            <h3>React للمبتدئين</h3>
+            <p>مع محمد الخليل</p>
+            <button type="button" class="ticket-btn" data-start-exchange>ابحث عن شريك</button>
+          </div>
+        </article>
+        <article class="ticket ticket-white">
+          <div class="ticket-top">
+            <div class="ticket-date"><p class="ticket-day">٠٢</p><p class="ticket-time">٨:٣٠ م</p></div>
+            <p class="ticket-month">كانون الأول · الإثنين</p>
+          </div>
+          <div class="ticket-divider"></div>
+          <div class="ticket-bottom">
+            <h3>أساسيات تصميم الواجهات</h3>
+            <p>مع يوسف العجارمة</p>
+            <button type="button" class="ticket-btn" data-start-exchange>ابحث عن شريك</button>
+          </div>
+        </article>
+        <article class="ticket ticket-coral">
+          <div class="ticket-top">
+            <div class="ticket-date"><p class="ticket-day">٠٣</p><p class="ticket-time">٦:٠٠ م</p></div>
+            <p class="ticket-month">كانون الأول · الثلاثاء</p>
+          </div>
+          <div class="ticket-divider"></div>
+          <div class="ticket-bottom">
+            <h3>محادثة إنجليزي</h3>
+            <p>مع لينا حنا</p>
+            <button type="button" class="ticket-btn" data-start-exchange>ابحث عن شريك</button>
+          </div>
+        </article>
+        <article class="ticket ticket-pale">
+          <div class="ticket-top">
+            <div class="ticket-date"><p class="ticket-day">٠٥</p><p class="ticket-time">٩:٠٠ م</p></div>
+            <p class="ticket-month">كانون الأول · الخميس</p>
+          </div>
+          <div class="ticket-divider"></div>
+          <div class="ticket-bottom">
+            <h3>Python من الصفر</h3>
+            <p>مع نور فهد</p>
+            <button type="button" class="ticket-btn" data-start-exchange>ابحث عن شريك</button>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section voices-section">
+    <h2 class="example-label">أمثلة على تجارب التبادل</h2>
+    <div class="voices-grid">
+      <figure class="voice voice-light">
+        <blockquote>«شرحت لزميلتي كيف تصمّم أول شاشة على Figma، وعلّمتني كيف أمسك الريشة وأعزف أول نغمة على العود.»</blockquote>
+        <figcaption>
+          <span class="voice-avatar voice-avatar-lime">س</span>
+          <span><span class="voice-name">سارة الخطيب</span><span class="voice-role">تصميم الواجهات ⇄ العود</span></span>
+        </figcaption>
+      </figure>
+      <figure class="voice voice-violet">
+        <blockquote>«حلّينا تمرين Python مع بعض، وبعدها تدرّبنا على أسئلة مقابلة عمل بالإنجليزي.»</blockquote>
+        <figcaption>
+          <span class="voice-avatar voice-avatar-coral">ع</span>
+          <span><span class="voice-name">عبدالله حداد</span><span class="voice-role">Python ⇄ الإنجليزي</span></span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section faq-section" id="faq">
+    <div class="faq-grid">
+      <h2 class="faq-title">أسئلة<br>قبل ما تبدأ</h2>
+      <div class="faq-list">
+        <details open>
+          <summary>هل المنصة مجانية فعلاً؟</summary>
+          <p>نعم، التسجيل وتبادل المهارات مجانًا.</p>
+        </details>
+        <details>
+          <summary>كيف بنحسب نسبة التطابق؟</summary>
+          <p>بنقارن المهارات اللي بتقدر تعلّمها باللي بدّه يتعلّمها زميلك، وبنشوف شو بقدر يعلّمك بالمقابل.</p>
+        </details>
+        <details>
+          <summary>وين بنعقد الجلسات؟</summary>
+          <p>حسب اتفاقكم. اختاروا مكان بالجامعة أو احكوا أونلاين، ونسّقوا الموعد بالمحادثة.</p>
+        </details>
+        <details>
+          <summary>لو الطرف الثاني ما التزم؟</summary>
+          <p>حاولوا تتفقوا على موعد ثاني بالمحادثة. التقييم متاح بعد إكمال التبادل فقط.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-section">
+    <div class="cta-inner">
+      <h2 class="cta-title">شو حاب<br>تتعلّم؟</h2>
+      <p class="cta-lead">أنشئ حسابك وأضف مهاراتك لتشوف مين بناسبك.</p>
+      <button type="button" class="btn btn-lime btn-xl" data-start-exchange>
+        سجّل كطالب
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-swap"></use></svg>
+      </button>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span class="brand-name footer-brand" dir="ltr">skillora</span>
+      <nav class="footer-links" aria-label="روابط التذييل">
+        <button type="button" class="footer-link" data-info="privacy">الخصوصية</button>
+        <button type="button" class="footer-link" data-info="terms">الشروط</button>
+        <a class="footer-link" href="mailto:hello@skillora.sa">تواصل معنا</a>
+      </nav>
+      <span class="footer-copy">© 2026 Skillora</span>
+    </div>
+  </footer>
+</div>
+
+<!-- ============================================================
+     APP
+============================================================ -->
+<div id="appPage" hidden>
+  <header class="app-header">
+    <div class="app-header-inner">
+      <div class="app-header-left">
+        <a class="brand" href="#/dashboard" aria-label="Skillora">
+          <span class="brand-mark brand-mark-sm"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-swap"></use></svg></span>
+          <span class="brand-name brand-name-sm" dir="ltr">skillora</span>
+        </a>
+        <nav class="app-nav" aria-label="قائمة المنصة">
+          <a href="#/dashboard" data-nav="dashboard" data-student-only>الرئيسية</a>
+          <a href="#/explore" data-nav="explore" data-student-only>استكشاف</a>
+          <a href="#/requests" data-nav="requests" data-student-only>الطلبات <span class="nav-badge" id="navReqBadge" hidden>0</span></a>
+          <a href="#/exchanges" data-nav="exchanges" data-student-only>تبادلاتي</a>
+          <a href="#/profile" data-nav="profile" data-student-only>ملفي</a>
+          <a href="#/admin" data-nav="admin" data-admin-only hidden>لوحة الإدارة</a>
+        </nav>
+      </div>
+      <div class="app-header-right">
+        <div class="notif-wrap">
+          <button type="button" class="icon-btn icon-btn-dark" id="notifBtn" aria-label="الإشعارات" aria-haspopup="true" aria-expanded="false">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bell"></use></svg>
+            <span class="notif-dot" id="notifBadge" hidden>0</span>
+          </button>
+          <div class="notif-panel" id="notifPanel" hidden>
+            <div class="notif-panel-head">
+              <strong>الإشعارات</strong>
+              <button type="button" class="link-btn" id="notifReadAll">تحديد الكل كمقروء</button>
+            </div>
+            <div class="notif-list" id="notifList"></div>
+          </div>
+        </div>
+        <a class="avatar avatar-coral" href="#/profile" id="headerAvatar" aria-label="ملفي" data-student-only><span data-user-initial>ط</span></a>
+        <button type="button" class="icon-btn icon-btn-dark" id="logoutBtn" aria-label="تسجيل الخروج" title="تسجيل الخروج">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-logout"></use></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main" id="appContent"></main>
+
+  <nav class="app-bottom-nav" aria-label="القائمة السفلية" data-student-only>
+    <a href="#/dashboard" data-nav="dashboard">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-home"></use></svg>
+      الرئيسية
+    </a>
+    <a href="#/explore" data-nav="explore">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-swap"></use></svg>
+      تطابق
+    </a>
+    <a href="#/requests" data-nav="requests">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-inbox"></use></svg>
+      الطلبات
+    </a>
+    <a href="#/profile" data-nav="profile">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-user"></use></svg>
+      حسابي
+    </a>
+  </nav>
+</div>
+
+<!-- ============================================================
+     CHAT MODAL
+============================================================ -->
+<div class="modal-layer" id="chatModal" hidden>
+  <div class="modal-backdrop" data-close-modal></div>
+  <div class="modal chat-dialog" role="dialog" aria-modal="true" aria-labelledby="chatTitle">
+    <button type="button" class="modal-close" data-close-modal aria-label="إغلاق">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"></use></svg>
+    </button>
+    <p class="eyebrow eyebrow-soft">محادثة التبادل</p>
+    <h2 class="modal-title" id="chatTitle">المحادثة</h2>
+    <p class="modal-sub" id="chatSub">نسّقوا تفاصيل الجلسة هنا.</p>
+    <div class="chat-messages" id="chatMessages"></div>
+    <form id="chatForm" class="chat-form" novalidate>
+      <input type="text" id="chatInput" name="text" class="chat-input" placeholder="اكتب رسالة..." maxlength="1000" autocomplete="off">
+      <button type="submit" class="btn btn-violet" id="chatSend">إرسال</button>
+    </form>
+  </div>
+</div>
+
+<!-- ============================================================
+     AUTH MODAL
+============================================================ -->
+<div class="modal-layer" id="authModal" hidden>
+  <div class="modal-backdrop" data-close-modal></div>
+  <div class="modal auth-dialog" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <button type="button" class="modal-close" data-close-modal aria-label="إغلاق">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"></use></svg>
+    </button>
+    <div class="auth-brand">
+      <span class="brand-mark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-swap"></use></svg></span>
+      <span class="brand-name" dir="ltr">skillora</span>
+    </div>
+    <h2 class="auth-title" id="authTitle">أهلاً فيك من جديد</h2>
+    <p class="auth-sub" id="authSub">سجّل دخولك وكمّل تبادلاتك.</p>
+    <div class="auth-tabs" role="tablist" aria-label="نوع الدخول">
+      <button type="button" role="tab" data-auth-mode="login" aria-selected="true">دخول</button>
+      <button type="button" role="tab" data-auth-mode="register" aria-selected="false">حساب جديد</button>
+    </div>
+    <form id="authForm" novalidate>
+      <label class="field" data-register-only hidden>
+        <span>الاسم الكامل</span>
+        <input type="text" name="name" autocomplete="name" placeholder="مثلاً: سارة الأحمد" maxlength="80">
+      </label>
+      <label class="field">
+        <span>البريد الإلكتروني</span>
+        <input type="email" name="email" autocomplete="email" placeholder="name@university.edu" dir="ltr" required>
+      </label>
+      <label class="field">
+        <span>كلمة المرور</span>
+        <input type="password" name="password" autocomplete="current-password" placeholder="6 أحرف على الأقل" dir="ltr" required minlength="6">
+      </label>
+      <p class="form-error" id="authError" hidden></p>
+      <button type="submit" class="btn btn-violet btn-block btn-lg" id="authSubmit">دخول</button>
+    </form>
+    <div class="auth-divider"><span>أو</span></div>
+    <button type="button" class="btn btn-outline btn-block" id="googleBtn">
+      <svg class="google-icon" viewBox="0 0 48 48" aria-hidden="true">
+        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path>
+        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path>
+        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path>
+        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path>
+      </svg>
+      المتابعة بحساب Google
+    </button>
+    <p class="auth-foot">بالمتابعة أنت توافق على <button type="button" class="link-btn" data-info="terms">الشروط</button> و<button type="button" class="link-btn" data-info="privacy">الخصوصية</button>.</p>
+  </div>
+</div>
+
+<!-- ============================================================
+     ADD SKILL MODAL
+============================================================ -->
+<div class="modal-layer" id="skillModal" hidden>
+  <div class="modal-backdrop" data-close-modal></div>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="skillTitle">
+    <button type="button" class="modal-close" data-close-modal aria-label="إغلاق">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"></use></svg>
+    </button>
+    <h2 class="modal-title" id="skillTitle">أضف مهارة</h2>
+    <p class="modal-sub">اختر إذا كنت تريد تعليم المهارة أو تعلّمها.</p>
+    <form id="skillForm" novalidate>
+      <div class="segmented" role="group" aria-label="نوع المهارة">
+        <button type="button" data-skill-type="Teach" aria-pressed="true">أعلّمها</button>
+        <button type="button" data-skill-type="Learn" aria-pressed="false">بدي أتعلّمها</button>
+      </div>
+      <label class="field">
+        <span>المهارة</span>
+        <input type="text" name="skillName" list="skillOptions" placeholder="مثلاً: Python أو العود" maxlength="60" required>
+      </label>
+      <datalist id="skillOptions"></datalist>
+      <label class="field">
+        <span>التصنيف</span>
+        <select name="category" id="skillCategory">
+          <option value="البرمجة">البرمجة</option>
+          <option value="التصميم">التصميم</option>
+          <option value="اللغات">اللغات</option>
+          <option value="الموسيقى">الموسيقى</option>
+          <option value="الذكاء الاصطناعي">الذكاء الاصطناعي</option>
+          <option value="البيانات">البيانات</option>
+          <option value="التصوير">التصوير</option>
+          <option value="الأمن السيبراني">الأمن السيبراني</option>
+          <option value="عام">عام</option>
+        </select>
+      </label>
+      <p class="form-error" id="skillError" hidden></p>
+      <button type="submit" class="btn btn-violet btn-block btn-lg" id="skillSubmit">أضف المهارة</button>
+    </form>
+  </div>
+</div>
+
+<!-- ============================================================
+     REVIEW MODAL
+============================================================ -->
+<div class="modal-layer" id="reviewModal" hidden>
+  <div class="modal-backdrop" data-close-modal></div>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="reviewTitle">
+    <button type="button" class="modal-close" data-close-modal aria-label="إغلاق">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"></use></svg>
+    </button>
+    <h2 class="modal-title" id="reviewTitle">قيّم تجربتك</h2>
+    <p class="modal-sub" id="reviewSub">كيف كانت تجربتك في التبادل؟</p>
+    <form id="reviewForm" novalidate>
+      <div class="star-picker" role="radiogroup" aria-label="التقييم من خمس نجوم">
+        <button type="button" data-star="1" aria-label="نجمة 1">★</button>
+        <button type="button" data-star="2" aria-label="نجمة 2">★</button>
+        <button type="button" data-star="3" aria-label="نجمة 3">★</button>
+        <button type="button" data-star="4" aria-label="نجمة 4">★</button>
+        <button type="button" data-star="5" aria-label="نجمة 5">★</button>
+      </div>
+      <label class="field">
+        <span>ملاحظة (اختياري)</span>
+        <textarea name="comment" rows="3" maxlength="500" placeholder="شو استفدت من الجلسة؟ وشو ممكن يتحسّن؟"></textarea>
+      </label>
+      <p class="form-error" id="reviewError" hidden></p>
+      <button type="submit" class="btn btn-violet btn-block btn-lg" id="reviewSubmit">أرسل التقييم</button>
+    </form>
+  </div>
+</div>
+
+<!-- ============================================================
+     EDIT PROFILE MODAL
+============================================================ -->
+<div class="modal-layer" id="profileModal" hidden>
+  <div class="modal-backdrop" data-close-modal></div>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+    <button type="button" class="modal-close" data-close-modal aria-label="إغلاق">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"></use></svg>
+    </button>
+    <h2 class="modal-title" id="profileTitle">عدّل ملفك</h2>
+    <p class="modal-sub">بياناتك تظهر للطلاب في التطابقات.</p>
+    <form id="profileForm" novalidate>
+      <label class="field">
+        <span>الاسم</span>
+        <input type="text" name="name" maxlength="80" required>
+      </label>
+      <label class="field">
+        <span>الجامعة / التخصص</span>
+        <input type="text" name="university" maxlength="120" placeholder="مثلاً: الجامعة الأردنية">
+      </label>
+      <label class="field">
+        <span>نبذة عنك</span>
+        <textarea name="bio" rows="3" maxlength="500" placeholder="شو بتتقن؟ وشو حاب تتعلّم؟"></textarea>
+      </label>
+      <p class="form-error" id="profileError" hidden></p>
+      <button type="submit" class="btn btn-violet btn-block btn-lg" id="profileSubmit">حفظ التعديلات</button>
+    </form>
+  </div>
+</div>
+
+<!-- ============================================================
+     INFO MODAL
+============================================================ -->
+<div class="modal-layer" id="infoModal" hidden>
+  <div class="modal-backdrop" data-close-modal></div>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+    <button type="button" class="modal-close" data-close-modal aria-label="إغلاق">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"></use></svg>
+    </button>
+    <h2 class="modal-title" id="infoTitle">الخصوصية</h2>
+    <div class="info-body" id="infoBody"></div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="match.js"></script>
+<script src="app.js?v=11"></script>
+</body>
+</html>
