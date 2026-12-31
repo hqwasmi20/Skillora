@@ -749,14 +749,15 @@
     const admin = state.admin;
     admin.error = "";
     try {
-      const [stats, users, skills, requests, activity] = await Promise.all([
+      const [stats, users, skills, requests, activity, reviews] = await Promise.all([
         api(API.adminStats),
         api(API.adminUsers),
         api(`${API.skills}?includeInactive=true`),
         api(API.requests),
-        api(`${API.adminActivity}?take=30`)
+        api(`${API.adminActivity}?take=100`), api("/api/admin/reviews")
       ]);
       admin.stats = stats;
+      admin.reviews = reviews;
       admin.users = users || [];
       admin.skills = skills || [];
       admin.requests = requests || [];
@@ -783,6 +784,56 @@
     }
   }
 
+  function manageButton(action, id, title) {
+    return `<button type="button" class="btn btn-sm btn-outline-dark" data-manage="${action}" data-id="${id}">${title}</button>`;
+  }
+
+  function renderReviews() {
+    if (!state.admin.reviews?.length) return '<div class="empty-state">لا توجد تقييمات بعد.</div>';
+    return `<div class="admin-table-wrap"><table class="admin-table">
+      <thead><tr><th>الطلب</th><th>الكاتب</th><th>المستلم</th><th>التقييم</th><th>التعليق</th><th>إجراء</th></tr></thead>
+      <tbody>${state.admin.reviews.map(r => `<tr>
+        <td data-label="الطلب">#${r.requestId}</td>
+        <td data-label="الكاتب">${esc(r.author)}</td><td data-label="المستلم">${esc(r.recipient)}</td>
+        <td data-label="التقييم">${r.rating} / 5</td><td data-label="التعليق">${esc(r.comment || "—")}</td>
+        <td data-label="إجراء">${r.comment ? manageButton("comment",r.id,"إزالة التعليق") : "—"}</td>
+      </tr>`).join("")}</tbody></table></div>`;
+  }
+
+  function editRecord(kind, id) {
+    const person = kind === "users";
+    const item = state.admin[kind].find(row => row.id === id);
+    const dialog = document.createElement("dialog");
+    dialog.className = "manage-dialog";
+    dialog.dir = "rtl";
+    dialog.innerHTML = `<form>
+      <h2>${person ? "تعديل بيانات الطالب" : "تعديل المهارة"}</h2>
+      <label>${person ? "الاسم" : "المهارة"}<input name="title" required maxlength="${person ? 80 : 100}" value="${esc(person ? item.name : item.skillName)}"></label>
+      <label>${person ? "الجامعة أو التخصص" : "التصنيف"}<input name="extra" maxlength="${person ? 120 : 50}" ${person ? "" : "required"} value="${esc(person ? item.university : item.category)}"></label>
+      <div><button class="btn btn-violet">حفظ التعديلات</button> <button class="btn btn-outline-dark" type="button">إلغاء</button></div>
+      <p role="alert"></p></form>`;
+    document.body.append(dialog);
+    dialog.onclose = () => dialog.remove();
+    dialog.querySelector('[type="button"]').onclick = () => dialog.close();
+    dialog.querySelector("form").onsubmit = async e => {
+      e.preventDefault();
+      const data = new FormData(e.target);
+      const submit = e.target.querySelector("button");
+      submit.disabled = true;
+      try {
+        await api(`/api/admin/${kind}/${id}`, { method:"PATCH", body:{name:data.get("title"),extra:data.get("extra")} });
+        dialog.close();
+        toast("تم حفظ التعديلات.");
+        await loadAdminData();
+        if (state.route === "admin") renderAdmin();
+      } catch (err) {
+        dialog.querySelector("p").textContent = err.message;
+        submit.disabled = false;
+      }
+    };
+    dialog.showModal();
+  }
+
   function renderAdminUsers() {
     const users = state.admin.users;
     if (!users.length) return `<div class="empty-state"><strong>ما في مستخدمين</strong></div>`;
@@ -801,11 +852,11 @@
                 <td data-label="الدور">${user.role === "Admin" ? "مشرف" : "طالب"}</td>
                 <td data-label="الطلبات">${user.sentRequests} مرسل / ${user.receivedRequests} وارد</td>
                 <td data-label="الحالة"><span class="status-pill ${user.isActive ? "status-accepted" : "status-cancelled"}">${user.isActive ? "نشط" : "معطّل"}</span></td>
-                <td data-label="إجراء">${
-                  self
-                    ? `<span class="admin-muted">حسابك</span>`
-                    : `<button type="button" class="btn btn-sm ${user.isActive ? "btn-outline-dark" : "btn-violet"}" data-admin-user="${user.id}" data-active="${!user.isActive}">${user.isActive ? "تعطيل" : "تفعيل"}</button>`
-                }</td>
+                <td data-label="إجراء"><div class="manage-actions">${self ? "حسابك" : `
+                  ${user.role === "Student" ? manageButton("users",user.id,"تعديل") +
+                    `<button class="btn btn-sm btn-outline-dark" data-admin-user="${user.id}" data-active="${!user.isActive}">${user.isActive ? "تعطيل" : "تفعيل"}</button>` : ""}
+                  ${state.admin.stats.owner && user.isActive ? manageButton("access",user.id,user.role === "Admin" ? "إزالة الإشراف" : "منح الإشراف") : ""}
+                `}</div></td>
               </tr>`;
             }).join("")}
           </tbody>
@@ -840,7 +891,7 @@
               <td data-label="المهارة">${escapeHtml(skill.skillName)}</td>
               <td data-label="التصنيف">${escapeHtml(skill.category)}</td>
               <td data-label="الحالة"><span class="status-pill ${skill.isActive ? "status-accepted" : "status-cancelled"}">${skill.isActive ? "مفعّلة" : "موقوفة"}</span></td>
-              <td data-label="إجراء"><button type="button" class="btn btn-sm ${skill.isActive ? "btn-outline-dark" : "btn-violet"}" data-admin-skill="${skill.id}" data-active="${!skill.isActive}">${skill.isActive ? "إيقاف" : "تفعيل"}</button></td>
+              <td data-label="إجراء"><div class="manage-actions">${manageButton("skills",skill.id,"تعديل")}<button type="button" class="btn btn-sm ${skill.isActive ? "btn-outline-dark" : "btn-violet"}" data-admin-skill="${skill.id}" data-active="${!skill.isActive}">${skill.isActive ? "إيقاف" : "تفعيل"}</button>${manageButton("deleteSkill",skill.id,"حذف")}</div></td>
             </tr>`).join("")}
           </tbody>
         </table>
@@ -900,13 +951,13 @@
       ["users", "المستخدمون"],
       ["skills", "المهارات"],
       ["requests", "الطلبات"],
-      ["activity", "النشاط"]
+      ["reviews", "التقييمات"], ["activity", "سجل النشاط"]
     ];
     const body = {
       users: renderAdminUsers,
       skills: renderAdminSkills,
       requests: renderAdminRequests,
-      activity: renderAdminActivity
+      reviews: renderReviews, activity: renderAdminActivity
     }[admin.tab] || renderAdminUsers;
 
     content.innerHTML = `
@@ -914,11 +965,13 @@
         <div class="page-head">
           <div>
             <h1 class="page-title">لوحة الإدارة</h1>
-            <p class="page-sub">إدارة الحسابات وكتالوج المهارات ومتابعة طلبات التبادل.</p>
+            <p class="page-sub">إدارة الحسابات والمهارات ومتابعة التبادلات والتقييمات.</p>
           </div>
         </div>
 
         <div class="admin-stats">
+          <div class="admin-stat"><span>كل الحسابات</span><strong>${stats.users ?? 0}</strong></div>
+          <div class="admin-stat"><span>جلسات مكتملة</span><strong>${stats.requests?.Completed ?? 0}</strong></div>
           <div class="admin-stat"><span>الطلاب النشطون</span><strong>${stats.activeStudents ?? 0} / ${stats.students ?? 0}</strong></div>
           <div class="admin-stat"><span>المهارات المفعّلة</span><strong>${stats.activeSkills ?? 0} / ${stats.skills ?? 0}</strong></div>
           <div class="admin-stat"><span>طلبات معلّقة</span><strong>${stats.requests?.Pending ?? 0}</strong></div>
@@ -930,7 +983,8 @@
           ${tabs.map(([key, label]) => `<button type="button" role="tab" class="${admin.tab === key ? "active" : ""}" aria-selected="${admin.tab === key}" data-admin-tab="${key}">${label}</button>`).join("")}
         </div>
 
-        <section class="admin-panel" aria-live="polite">${body()}</section>
+        <div class="manage-tools"><input type="search" placeholder="ابحث في هذا القسم" aria-label="ابحث في هذا القسم" id="adminSearch"><button class="btn btn-sm btn-violet" data-admin-reload>تحديث</button></div>
+        <section class="admin-panel" aria-live="polite">${body()}<p id="adminEmpty" hidden>لا توجد نتائج مطابقة.</p></section>
       </div>`;
   }
 
@@ -966,9 +1020,40 @@
   }
 
   function bindAdminEvents() {
+    document.addEventListener("input", e => {
+      if (e.target.id !== "adminSearch") return;
+      const q = e.target.value.toLowerCase().trim();
+      const rows = document.querySelectorAll(".admin-panel tbody tr, .admin-activity li");
+      let count = 0;
+      rows.forEach(row => {
+        const match = row.textContent.toLowerCase().includes(q);
+        row.style.display = match ? "" : "none";
+        if (match) count++;
+      });
+      $("#adminEmpty").hidden = !rows.length || count > 0;
+    });
     document.addEventListener("click", (event) => {
       if (state.route !== "admin") return;
       const target = event.target;
+      const control = target.closest("[data-manage]");
+      if (control) {
+        const action = control.dataset.manage;
+        const id = Number(control.dataset.id);
+        if (action === "users" || action === "skills") return editRecord(action, id);
+        if (action === "access") {
+          const user = state.admin.users.find(u => u.id === id);
+          const admin = user.role !== "Admin";
+          if (confirm(`${admin ? "منح صلاحيات الإدارة عبر Google" : "إزالة صلاحيات الإدارة"} لحساب ${user.email}؟`))
+            adminAction(() => api(`/api/admin/users/${id}/access`, {method:"PATCH",body:{admin}}), "تم تحديث الصلاحيات.");
+          return;
+        }
+        const skill = action === "deleteSkill";
+        if (confirm(skill ? "حذف هذه المهارة نهائيًا؟" : "إزالة التعليق نهائيًا مع الاحتفاظ بعدد النجوم؟")) {
+          const path = skill ? `skills/${id}` : `reviews/${id}/comment`;
+          adminAction(() => api("/api/admin/" + path, {method:"DELETE"}), skill ? "تم حذف المهارة." : "تمت إزالة التعليق.");
+        }
+        return;
+      }
       const tab = target.closest("[data-admin-tab]");
       if (tab) {
         state.admin.tab = tab.dataset.adminTab;

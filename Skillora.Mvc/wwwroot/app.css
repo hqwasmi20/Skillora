@@ -3586,3 +3586,17 @@ svg {
 @media (max-width: 960px) {
   .hero-title { font-size: clamp(27px, 8.3vw, 56px); }
 }
+
+.manage-actions,.manage-tools { display:flex; flex-wrap:wrap; gap:6px; align-items:center }
+.manage-tools { margin-top:20px; gap:12px }
+.manage-tools input,.manage-dialog input { border:1px solid var(--lav); border-radius:10px; background:white; color:var(--ink); padding:10px 14px; font:inherit; width:100% }
+.manage-tools input { flex:1; min-width:130px }
+.manage-dialog { margin:auto; padding:26px; width:min(430px,92vw); border:0; border-radius:20px; color:var(--ink) }
+.manage-dialog::backdrop { background:#10132a88 }
+.manage-dialog form,.manage-dialog label { display:grid; gap:12px }
+.manage-dialog [role=alert] { color:#972731 }
+.admin-table td { overflow-wrap:anywhere }
+.admin-stats + .tabs { flex-wrap:wrap; height:auto }
+.admin-stat:first-child { background:var(--ink) }
+.admin-stat:first-child span { color:white }
+.admin-stat:first-child strong { color:var(--lime) }

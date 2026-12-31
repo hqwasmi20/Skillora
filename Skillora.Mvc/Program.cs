@@ -99,7 +99,9 @@ using (var scope = app.Services.CreateScope())
 
         await EnsureExtraTablesAsync(db);
         if (onRender)
-            await DemoData.SeedSkillsAsync(db);
+        {
+            if (!await db.Skills.AnyAsync()) await DemoData.SeedSkillsAsync(db);
+        }
         else
             await DemoData.SeedAsync(db, app.Logger, app.Configuration);
     }

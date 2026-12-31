@@ -176,6 +176,8 @@ public class UsersController(SkilloraDbContext db) : ControllerBase
         if (user is null) return NotFound(new { message = "المستخدم غير موجود" });
 
         var adminId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        if (user.Role == Roles.Admin && !request.IsActive)
+            return BadRequest(new { message = "أزل صلاحية الإدارة أولًا." });
         if (user.Id == adminId && !request.IsActive)
             return BadRequest(new { message = "لا يمكنك تعطيل حسابك" });
 

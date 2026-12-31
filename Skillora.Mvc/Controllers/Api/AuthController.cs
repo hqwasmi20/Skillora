@@ -82,6 +82,24 @@ public class AuthController(SkilloraDbContext db, IConfiguration configuration) 
             if (!user.IsActive)
                 return Unauthorized(new { message = "تم تعطيل حساب المستخدم" });
 
+            // Only a verified Google identity may activate owner privileges.
+            var owner = string.Equals(normalizedEmail, configuration["Admin:OwnerEmail"]?.Trim(),
+                StringComparison.OrdinalIgnoreCase);
+            if (owner || user.Role == Roles.Admin)
+            {
+                if (!decoded.Claims.TryGetValue("firebase", out var provider) || provider is null)
+                    return Unauthorized();
+                var metadata = Newtonsoft.Json.Linq.JObject.FromObject(provider);
+                if ((string?)metadata["sign_in_provider"] != "google.com")
+                    return Unauthorized();
+                if (owner && user.Role != Roles.Admin)
+                {
+                    user.Role = Roles.Admin;
+                    db.ActivityLogs.Add(new ActivityLog { UserId = user.Id, Action = "OwnerActivated",
+                        Details = "تفعيل حساب المالك عبر Google" });
+                }
+            }
+
             db.ActivityLogs.Add(new ActivityLog
             {
                 UserId = user.Id,
@@ -143,6 +161,9 @@ public class AuthController(SkilloraDbContext db, IConfiguration configuration) 
         if (user is null || !user.IsActive)
             return Unauthorized(new { message = "بيانات الدخول غير صحيحة" });
 
+        if (string.IsNullOrEmpty(user.PasswordHash) ||
+            (user.Role == Roles.Admin && !string.IsNullOrWhiteSpace(configuration["Admin:OwnerEmail"])))
+            return Unauthorized(new { message = "استخدم حساب Google لتسجيل الدخول." });
         var result = new PasswordHasher<User>().VerifyHashedPassword(user, user.PasswordHash, request.Password);
         if (result == PasswordVerificationResult.Failed)
             return Unauthorized(new { message = "بيانات الدخول غير صحيحة" });
